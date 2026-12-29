@@ -1,69 +1,106 @@
-# Smooth Surrogate Models Approve Impossible Firing Patterns
+# Smooth surrogate f-I curves approve impossible firing rates
 
-Code, figures, and data for the preprint *"Smooth Surrogate Models Approve Impossible Firing
-Patterns: A Hidden Flaw in Writing Brain Codes"* (Peilin (Larry) Zhong, 2026).
+Code, data and figures for the preprint of the same title (Peilin Larry Zhong, 2026), version 1.5.0.
 
-Preprint (Zenodo, latest version): https://doi.org/10.5281/zenodo.21645655
+- Preprint, all versions (resolves to the latest): https://doi.org/10.5281/zenodo.21645655
+- This code archive, all versions: https://doi.org/10.5281/zenodo.21649643
 
-## What this shows
-A smooth, differentiable surrogate of a Hodgkin-Huxley neuron's firing-rate (f-I) curve silently
-certifies target firing rates the real neuron cannot produce: the Type-II onset gap below ~55 Hz and
-depolarization block above ~115 Hz. The failure is invisible to the surrogate's own loss and is
-invariant to fit quality (even a perfect interpolator fails). A feasibility screen against the true
-f-I removes it.
+## What it shows
 
-**Excitability class (added in v1.1.0).** The failure is a signature of the target cell's onset
-bifurcation class. It is present in Type-II models (Hodgkin-Huxley; Connor-Stevens in its Type-II
-configuration, gap to ~67 Hz) and absent in Type-I models (Connor-Stevens Type-I; the Wang-Buzsaki
-hippocampal interneuron), which fire continuously toward zero. The effect is robust to +/-20%
-variation in sodium and potassium conductance. Figures 5 and 6 show the f-I curves by class and the
-resulting write outcomes.
+To drive a neuron at a target steady firing rate, one can invert a smooth function fitted to its
+f-I curve. For a single-compartment Hodgkin-Huxley neuron simulated in JAXLEY, with each current
+stepped from rest, the steady rates reachable with constant current are {0} ∪ [53.63, 167.86] Hz.
+A smooth fit spans the gap between 0 and 53.63 Hz, so inverting it returns currents for rates the
+cell cannot produce.
+
+In the main test, 20 independent cells are asked to fire at 30 Hz (8 cells), 85 Hz (8) and 125 Hz
+(4). The optimizer reports a surrogate residual of 0.00 Hz; the real cells give an actual residual
+of 85.97 Hz. The eight 30 Hz cells do not fire at all and contribute 84.85 Hz on their own. Four
+different fitted functions (R² 0.669 to 1.000, including a monotone interpolator through every data
+point) leave the same eight cells silent. Screening the requests against the measured f-I curve
+flags all eight.
+
+The same request test on two Type II models (Hodgkin-Huxley, Connor-Stevens Type II) and two Type I
+models (Connor-Stevens Type I, Wang-Buzsaki) shows the gap only in the Type II models.
+
+Scope: steady firing under constant current only. Time-varying stimuli, such as pulse trains or
+closed-loop control, can produce lower mean rates, including 30 Hz.
+
+## What changed in 1.5.0
+
+- **Spike counting.** Firing rate is now 1 / (mean interval between upward crossings of each
+  trace's own midpoint, (max + min) / 2), with 1% trimmed from each end of the analysis window and
+  a 1 mV peak-to-peak minimum (`code/spike_counter.py`). Earlier versions counted crossings of
+  0 mV over 200 ms. That counter stops counting near 0.039 nA while the oscillation is still about
+  67 mV peak-to-peak, and it quantizes rates to 5 Hz.
+- **Withdrawn from 1.4.0:** the 115 Hz depolarization-block ceiling (the cell keeps oscillating up
+  to 0.098 nA, about 168 Hz), the 264 Hz residual and "12 of 20 cells wrong" (now 85.97 Hz and 8 of
+  20), and the conclusions built on them. The full list is in the preprint's "Note on version 1.5.0".
+- **Onset rates recomputed** with the new counter: JAXLEY HH 53.63 Hz, SciPy HH 52.37, Connor-Stevens
+  Type II 66.85, Connor-Stevens Type I 2.50, Wang-Buzsaki 5.86, Morris-Lecar Hopf 8.73, Morris-Lecar
+  SNIC 1.06 Hz. The Type I / Type II classification is unchanged.
+- **New checks:** an up/down current staircase against step-from-rest (`code/updown_sweep.py`; the
+  pre-registration and both amendments are in its docstring) and 40 s holds near the fold of the
+  periodic branch (`code/check_fold_hold.py`).
+- **Surrogates are not refit.** They are still fitted to `results/hh_fi.npy` (I ≤ 0.029 nA, old
+  200 ms counts). `ground_truth.py` checks that these agree with the corrected curve on that range
+  (largest difference 3.29 Hz). The ground truth is `results/hh_fi_isi_full.npy`.
+
+## Figures
+
+| Preprint | File (`figures/`, .png and .pdf) | Made by (`code/`) |
+|---|---|---|
+| Figure 1 | `fig1_blindness` | `make_figures.py` |
+| Figure 2 | `fig2_robustness` | `make_figures.py` |
+| Figure 3 | `fig3_quantify` | `make_figures.py` |
+| Figure 4 | `fig4_excitability_class` | `make_excitability_figure.py` |
+| Figure 5 | `fig5_writeblind_by_class` | `writeblind_by_class.py` |
+| Figure 6 | `fig6_fix` | `make_figures.py` |
+| Figure S1 | `figS1_morris_lecar` | `make_ml_supp_figure.py` |
+| Figure S2 | `results/hh_updown_sweep.png` | `updown_sweep.py` |
+
+`fig_edges_amplitude` (`make_edges_figure.py`) shows oscillation amplitude at both edges of the
+firing range; it is not used in the 1.5.0 preprint.
 
 ## Reproduce
-Python 3 with `numpy`, `scipy`, `matplotlib` (plus `jax` + `jaxley` only to re-measure the HH f-I).
 
-    cd code
-    python fit_matches.py            # re-derives + asserts the frozen constants from ../results/hh_fi.npy
-    python make_figures.py           # regenerates ../figures/ (the four paper figures)
-    python run_surrogate_blindness.py   # the core result (surrogate certifies impossible codes)
-    python run_robustness.py            # smoothness is the disease, not fit quality
-    python run_fix.py                   # the feasibility-screen fix
-    python run_quantify.py              # how often / how badly it bites
+    pip install -r requirements.txt
+    bash code/run_all.sh
 
-`results/hh_fi.npy` is the Hodgkin-Huxley f-I curve measured in JAXLEY (`code/measure_hh_fi.py`).
+`requirements.txt` pins the versions used (macOS, Apple Silicon). `run_all.sh` rebuilds the
+write results and preprint Figures 1 to 6 from the archived measurements in `results/`, and stops
+on the first error. Its last step, `audit.py`, recomputes the main quoted results and fails if any
+differs; a clean run prints `ALL OK`. Figures S1 and S2 are made by the scripts listed above.
 
-### Excitability-class experiments (figures 5-6, v1.1.0)
-Pure `numpy`/`scipy`/`matplotlib` (no `jaxley` needed):
+Scripts that re-measure, not run by `run_all.sh`:
 
-    cd code
-    python gen_canonical_fi.py HH        # measure + archive each model's f-I -> ../results/fi_HH.npy
-    python gen_canonical_fi.py WB        #   (repeat for WB, CSI, CSII)
-    python gen_canonical_fi.py CSI
-    python gen_canonical_fi.py CSII
-    python make_excitability_figure.py   # figure 5 (f-I by class, gap vs no gap) from the fi_*.npy
-    python writeblind_by_class.py        # figure 6 (requested vs delivered rate, Type-II vs Type-I)
-    python robustness_sweep.py CSII      # conductance sweep -> ../results/robustness_gNaK.csv
-    python robustness_sweep.py CSI
+| Script | Needs | Writes |
+|---|---|---|
+| `measure_fi_isi.py` | jaxley | `results/hh_fi_isi_full.npy`, `.csv` (HH f-I, the ground truth) |
+| `measure_floor_isi.py` | jaxley | `results/hh_fi_isi_onset.csv` (onset region 0.0036 to 0.0060 nA, plus three control currents) |
+| `updown_sweep.py` | jaxley, pandas | `results/hh_updown_*.csv`, `results/hh_updown_sweep.png` |
+| `check_fold_hold.py` | SciPy | prints the hold rates; archived log in `results/check_fold_hold_20261212.log` |
+| `gen_canonical_fi.py HH` / `WB` / `CSI` / `CSII` | SciPy | `results/fi_<model>.npy` |
+| `measure_ml_fi.py I` / `II` | SciPy | `results/fi_MLI.npy`, `results/fi_MLII.npy` |
+| `robustness_sweep.py` | SciPy | `results/robustness_gNaK.csv` |
 
-`measure_cs_fi.py` (Connor-Stevens Type-I/II) and `measure_real_cells.py` (classic HH, Wang-Buzsaki)
-hold the model kinetics, transcribed from their cited primary sources.
+`updown_sweep.py --plot-only` redraws Figure S2 from the archived CSVs without jaxley.
 
-### Minimal-model supplement (figure S1, v1.2.0)
-The two-variable Morris-Lecar model, switched between SNIC (Type-I) and Andronov-Hopf (Type-II)
-onset by a single parameter change, shows that the low-rate gap is a property of the onset
-bifurcation rather than of channel complexity (Hopf floor ~10 Hz; SNIC continuous to ~1.2 Hz):
+## Models
 
-    cd code
-    python measure_ml_fi.py II          # Hopf regime  -> ../results/fi_MLII.npy
-    python measure_ml_fi.py I           # SNIC regime  -> ../results/fi_MLI.npy
-    python make_ml_supp_figure.py       # figure S1 -> ../figures/figS1_morris_lecar.{png,pdf}
+- Hodgkin-Huxley, JAXLEY 0.13.0 defaults: one compartment, length 10 µm, radius 1 µm
+  (1 µA/cm² = 0.000628 nA), E_leak −54.3 mV, 6.3 °C.
+- Hodgkin-Huxley, SciPy (`measure_real_cells.py`): HH 1952 constants, E_leak −54.387 mV.
+- Connor-Stevens (`measure_cs_fi.py`), parameters as in Fehrman and Meliza (2024). Type I:
+  gA 47.7 mS/cm², E_leak −22 mV. Type II: gA 0, E_leak −72.8 mV.
+- Wang-Buzsaki (`measure_real_cells.py`), Morris-Lecar (`measure_ml_fi.py`).
 
 ## Layout
-    code/       analysis + figure code (plants, testbed, run_*, make_figures, fit_matches, measure_hh_fi;
-                measure_cs_fi, measure_real_cells, gen_canonical_fi, make_excitability_figure,
-                writeblind_by_class, robustness_sweep)
-    figures/    the six paper figures (.png + .pdf)
-    results/    hh_fi.npy, fi_{HH,WB,CSI,CSII}.npy (measured f-I), robustness_gNaK.csv, run logs
+
+    code/       analysis, measurement and figure scripts; run_all.sh
+    figures/    preprint figures (.png + .pdf) and diagnostic plots
+    results/    measured f-I curves, sweep tables and run logs
 
 ## License
-Code: MIT (see `LICENSE`). The manuscript is CC-BY-4.0.
+
+Code: MIT (see `LICENSE`). The preprint is CC BY 4.0.

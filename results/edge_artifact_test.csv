@@ -1,0 +1,5 @@
+run_id,I_nA,pp_mV,pp_trim_mV,argmin_pct,argmax_pct,midpoint_cycles,Vmean_core_mV,reading
+20260923_214733,0.1,3.411,0.062,100.0,0.06,0,-42.81,EDGE ARTIFACT -- pp was a boundary sample
+20260923_214733,0.15,4.858,0.0,100.0,0.0,0,-39.16,EDGE ARTIFACT -- pp was a boundary sample
+20260923_214733,0.2,6.278,0.0,100.0,0.0,0,-36.26,EDGE ARTIFACT -- pp was a boundary sample
+20260923_214733,0.3,8.974,0.0,100.0,0.0,0,-31.49,EDGE ARTIFACT -- pp was a boundary sample

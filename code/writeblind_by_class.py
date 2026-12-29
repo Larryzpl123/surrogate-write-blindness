@@ -4,7 +4,7 @@ of target rates: the surrogate inverts each to a current, and the REAL cell (its
 delivers the actual rate. On Type-II cells a low request lands in the unwritable gap and the real
 cell delivers 0 (silent write); on Type-I cells the same request is faithful. A feasibility screen
 against the true f-I flags exactly the Type-II low requests. Reads results/fi_*.npy. Pure scipy.
-Prints a table and writes figures/fig6_writeblind_by_class.png/pdf.
+Prints a table and writes figures/fig5_writeblind_by_class.png/pdf.
 Run from code/:   python3 writeblind_by_class.py
 """
 import numpy as np
@@ -88,5 +88,5 @@ for (letter, k, title), ax in zip(PAN, axes):
               handletextpad=0.5, borderaxespad=0.0)
 fig.tight_layout()
 for ext in ("png", "pdf"):
-    fig.savefig(f"../figures/fig6_writeblind_by_class.{ext}", dpi=300, bbox_inches="tight")
-print("wrote fig6_writeblind_by_class")
+    fig.savefig(f"../figures/fig5_writeblind_by_class.{ext}", dpi=300, bbox_inches="tight")
+print("wrote fig5_writeblind_by_class")

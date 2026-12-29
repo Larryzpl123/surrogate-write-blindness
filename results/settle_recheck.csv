@@ -1,0 +1,6 @@
+run_id,T_ms,window_ms,I_nA,pp_short_mV,pp_long_mV,Vmean_mV,midpoint_cycles,reading
+20260923_214148,3300.0,1000.0,0.08,23.07,24.53,-44.15,158,"p-p held -> a real sustained oscillation, NOT block"
+20260923_214148,3300.0,1000.0,0.1,3.41,3.37,-42.81,0,"p-p held -> a real sustained oscillation, NOT block"
+20260923_214148,3300.0,1000.0,0.15,4.86,4.86,-39.16,0,"p-p held -> a real sustained oscillation, NOT block"
+20260923_214148,3300.0,1000.0,0.2,6.28,6.28,-36.26,0,"p-p held -> a real sustained oscillation, NOT block"
+20260923_214148,3300.0,1000.0,0.3,8.97,8.97,-31.49,0,"p-p held -> a real sustained oscillation, NOT block"

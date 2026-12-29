@@ -1,0 +1,50 @@
+==============================================================================
+GROUND TRUTH A (spike must cross 0 mV)
+  firing from I = 0.004 to I = 0.0389 nA, floor 53.0 Hz, peak 125.0 Hz
+  PART 1  single cell
+     request  surrogate claims   real HH
+           0               0.0       0.0
+          15              15.0       0.0
+          30              30.0       0.0
+          45              45.0       0.0
+          55              55.0       0.0
+          70              70.0      62.5
+          85              85.0      86.6
+         100             100.0     100.0
+         115             115.0     112.3
+         125             125.0     118.6
+         140             140.0       0.0
+  PART 2  20-cell write (same seed, same design, same optimizer)
+    surrogate residual (pipeline claims):    0.00 Hz
+    true residual (real HH):                85.95 Hz
+      of which the 8 gap cells alone:       84.85 Hz
+    cells more than 20 Hz wrong:          8 of 20
+       30 Hz (gap): surrogate   30.0   real HH    0.0
+             85 Hz: surrogate   85.0   real HH   86.6
+            125 Hz: surrogate  125.0   real HH  118.6
+==============================================================================
+GROUND TRUTH B (any oscillation)
+  firing from I = 0.004 to I = 0.098 nA, floor 54.1 Hz, peak 168.4 Hz
+  PART 1  single cell
+     request  surrogate claims   real HH
+           0               0.0       0.0
+          15              15.0       0.0
+          30              30.0       0.0
+          45              45.0       0.0
+          55              55.0       0.0
+          70              70.0      62.3
+          85              85.0      86.3
+         100             100.0     100.0
+         115             115.0     112.2
+         125             125.0     118.9
+         140             140.0     126.5
+  PART 2  20-cell write (same seed, same design, same optimizer)
+    surrogate residual (pipeline claims):    0.00 Hz
+    true residual (real HH):                85.80 Hz
+      of which the 8 gap cells alone:       84.85 Hz
+    cells more than 20 Hz wrong:          8 of 20
+       30 Hz (gap): surrogate   30.0   real HH    0.0
+             85 Hz: surrogate   85.0   real HH   86.3
+            125 Hz: surrogate  125.0   real HH  118.9
+==============================================================================
+Archived inputs only. results/hh_fi.npy and run_surrogate_blindness.py were NOT modified.

@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the associated preprint (the preferred-citation below). The code's own archive DOI is in identifiers."
-title: "Code, figures, and data for the preprint \"Smooth Surrogate Models Approve Impossible Firing Patterns: A Hidden Flaw in Writing Brain Codes\""
+title: "Code, figures, and data for the preprint \"Smooth surrogate f-I curves approve impossible firing rates\""
 type: software
-version: 1.4.0
-date-released: 2026-07-30
+version: 1.5.0
+date-released: 2026-12-29
 authors:
   - family-names: Zhong
-    given-names: Peilin
+    given-names: "Peilin Larry"
 license: MIT
 repository-code: "https://github.com/Larryzpl123/surrogate-write-blindness"
 identifiers:
@@ -15,9 +15,9 @@ identifiers:
     description: "Concept DOI for the code archive (resolves to the latest version)"
 preferred-citation:
   type: article
-  title: "Smooth Surrogate Models Approve Impossible Firing Patterns: A Hidden Flaw in Writing Brain Codes"
+  title: "Smooth surrogate f-I curves approve impossible firing rates"
   authors:
     - family-names: Zhong
-      given-names: Peilin
+      given-names: "Peilin Larry"
   year: 2026
   doi: 10.5281/zenodo.21645655

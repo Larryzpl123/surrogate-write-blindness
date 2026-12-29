@@ -15,6 +15,7 @@ Pure numpy/scipy. Run:  python3 measure_ml_fi.py I   |   II   (optionally: start
 """
 import sys, numpy as np
 from scipy.integrate import odeint
+from spike_counter import midpoint_rate, isi_rate
 
 
 class ML:
@@ -45,13 +46,24 @@ class ML:
         return odeint(self.ode, [V0, self.wss(V0)], np.arange(0, 500, 0.1), args=(0.0,))[-1]
 
 
-def fi(m, I, T=2200.0, dt=0.05, last=1600.0, thresh=0.0):
-    t = np.arange(0, T, dt)
-    V = odeint(m.ode, m.rest(), t, args=(float(I),))[:, 0]
-    seg = V[int((T - last) / dt):]
-    above = seg > thresh
-    spikes = int(np.sum((~above[:-1]) & (above[1:])))
-    return spikes / (last / 1000.0)
+def fi(m, I, T=2200.0, dt=0.05, last=1600.0, T_long=20600.0, last_long=20000.0):
+    """Returns (rate_isi, rate_count, rate_0mV). 1.5.0 (2026-12-12): was a fixed 0 mV count over
+    1600 ms (0.625 Hz quantization). Now the ISI rate from spike_counter (midpoint crossings); if a
+    firing trace has fewer than two crossings in 1600 ms it is re-simulated with a 20 s window, which
+    the slow SNIC onset needs. The count and the old 0 mV count are kept as extra columns."""
+    def seg_of(T_, last_):
+        t = np.arange(0, T_, dt)
+        return odeint(m.ode, m.rest(), t, args=(float(I),))[:, 0][int((T_ - last_) / dt):]
+    seg = seg_of(T, last)
+    r_cnt, pp, r_0 = midpoint_rate(seg, dt)
+    r_isi = isi_rate(seg, dt)[0] if r_cnt > 0 else 0.0
+    if pp > 1.0 and not (r_cnt > 0 and np.isfinite(r_isi)):      # 0 or 1 crossing but not flat: look longer
+        seg = seg_of(T_long, last_long)
+        r_cnt, pp, r_0 = midpoint_rate(seg, dt)
+        r_isi = isi_rate(seg, dt)[0] if r_cnt > 0 else 0.0
+        if not np.isfinite(r_isi):
+            r_isi = 0.0                                          # a single transient spike, not sustained firing
+    return r_isi, r_cnt, r_0
 
 
 if __name__ == "__main__":
@@ -68,10 +80,10 @@ if __name__ == "__main__":
     m = ML(typ)
     rates = []
     for I in grid:
-        r = fi(m, float(I))
-        rates.append((float(I), r))
+        r, rc, r0 = fi(m, float(I))
+        rates.append((float(I), r, rc, r0))
         np.save(f"../results/fi_ML{typ}.npy", np.array(rates))   # incremental: survives a timeout
-        print(f"ML-{typ}  I={I:6.1f}  rate={r:6.1f} Hz", flush=True)
-    nz = [r for _, r in rates if r > 0]
-    print(f"=== ML-{typ}: min nonzero rate = {min(nz) if nz else 0:.1f} Hz "
+        print(f"ML-{typ}  I={I:6.1f}  rate(ISI)={r:7.2f} Hz  count={rc:6.2f}  0mV={r0:6.2f}", flush=True)
+    nz = [x[1] for x in rates if x[1] > 0]
+    print(f"=== ML-{typ}: min nonzero rate = {min(nz) if nz else 0:.2f} Hz "
           f"(Type-I expect ~0 continuous; Type-II expect a finite floor = gap) ===")

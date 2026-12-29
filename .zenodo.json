@@ -1,8 +1,10 @@
 {
-  "title": "Code, figures, and data for the preprint \"Smooth Surrogate Models Approve Impossible Firing Patterns: A Hidden Flaw in Writing Brain Codes\" (Peilin (Larry) Zhong, 2026)",
+  "title": "Code, figures, and data for the preprint \"Smooth surrogate f-I curves approve impossible firing rates\" (Peilin Larry Zhong, 2026)",
   "upload_type": "software",
   "creators": [
-    { "name": "Zhong, Peilin" }
+    {
+      "name": "Zhong, Peilin Larry"
+    }
   ],
   "license": "MIT",
   "keywords": [
@@ -13,7 +15,6 @@
     "surrogate model",
     "model-based control",
     "firing rate",
-    "depolarization block",
     "excitability class",
     "Type-I excitability",
     "Type-II excitability",
@@ -21,10 +22,15 @@
     "Morris-Lecar model",
     "SNIC bifurcation",
     "Andronov-Hopf bifurcation",
-    "computational neuroscience"
+    "computational neuroscience",
+    "spike detection"
   ],
-  "description": "Code, figures, and data for the preprint. A smooth differentiable surrogate of a neuron's firing-rate (f-I) curve silently certifies target firing rates the real neuron cannot produce, while reporting zero optimization error. The failure is a signature of the target cell's onset bifurcation class, present in Type-II models (Hodgkin-Huxley, and Connor-Stevens in its Type-II configuration) and absent in Type-I models (Connor-Stevens Type-I and the Wang-Buzsaki hippocampal interneuron), and it is robust to sodium/potassium conductance variation. Version 1.2.0 added the minimal-model demonstration: in the two-variable Morris-Lecar model a single parameter switch between SNIC and Andronov-Hopf onset creates or removes the low-rate gap, showing that the gap is a property of the onset bifurcation rather than of channel complexity. Version 1.3.0 was a manuscript-only revision (scope statement on closed-loop and time-varying stimulation, plus reference and style corrections). Version 1.4.0 refines the Morris-Lecar onset sweep to a 0.5 uA/cm2 grid, which resolves the Hopf-regime floor more accurately (10.0 to 8.75 Hz, with the manuscript updated to match), and fixes the Type-I panels of figures 5 and S1, where the silent and firing branches had been drawn as separate polylines and left a one-grid-step visual gap in the panels whose point is that no gap exists. Results and conclusions are unchanged. The failure is invariant to surrogate fit quality, and a feasibility screen against the true f-I removes it.",
+  "description": "Code, figures, and data for the preprint. For a single-compartment Hodgkin-Huxley neuron stepped from rest, the steady firing rates reachable with constant current are {0} union [53.63, 167.86] Hz. A smooth function fitted to the f-I curve spans the gap below onset, so inverting it returns currents for rates the cell cannot produce: in a 20-cell test the optimizer reports a surrogate residual of 0.00 Hz while the real cells give 85.97 Hz, and the eight cells asked for 30 Hz do not fire. Four fitted functions (in-band R^2 0.669 to 1.000) behave the same way, and a screen against the measured f-I curve flags the unreachable requests. Version 1.5.0 replaces the 0 mV spike counter of earlier versions with an interspike-interval rate from crossings of each trace's own midpoint. The earlier counter stopped counting while the cell was still oscillating, so the 115 Hz depolarization-block ceiling, the 264 Hz residual and the 12-of-20 count of 1.4.0 are withdrawn: the cell keeps oscillating up to 0.098 nA (about 168 Hz), the residual is 85.97 Hz, and 8 of 20 cells are wrong. Onset rates were recomputed and the Type I/II classification is unchanged. 1.5.0 also adds an up/down current staircase with its pre-registration (updown_sweep.py), 40 s holds near the fold (check_fold_hold.py), and renumbers figure files to match the preprint.",
   "related_identifiers": [
-    { "relation": "isSupplementTo", "identifier": "10.5281/zenodo.21645655", "scheme": "doi" }
+    {
+      "relation": "isSupplementTo",
+      "identifier": "10.5281/zenodo.21645655",
+      "scheme": "doi"
+    }
   ]
 }

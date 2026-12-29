@@ -80,6 +80,6 @@ fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.02),
            fancybox=False, framealpha=1.0, fontsize=8)
 fig.tight_layout(rect=[0, 0.05, 1, 1])
 for ext in ("png", "pdf"):
-    fig.savefig(f"../figures/fig5_excitability_class.{ext}", dpi=300, bbox_inches="tight")
-print("wrote fig5_excitability_class  | floors:",
+    fig.savefig(f"../figures/fig4_excitability_class.{ext}", dpi=300, bbox_inches="tight")
+print("wrote fig4_excitability_class  | floors:",
       {k: round(floor_rheo(D[k], xm)[0], 1) for (_, _, _, k, xm) in PAN})
